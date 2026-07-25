@@ -1,31 +1,26 @@
 package ng.ourChemo.data.models;
 
 public class User {
-    private int id;
+    private long id;
+    private String name;
     private String username;
-    private String fullName;
     private String password;
 
-    public boolean isLoggedIn() {return loggedIn;}
 
-    public void setLoggedIn(boolean loggedIn) {this.loggedIn = loggedIn;}
-
-    private boolean loggedIn;
-
-    public String getFullName() {
-        return fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
-
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getUsername() {
