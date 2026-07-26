@@ -4,8 +4,9 @@ import ng.ourChemo.data.models.User;
 
 public interface UserRepository {
     void saveUser(User user);
-//    void deleteUser();
-//    void updateUser();
-//    User findById();
+    void deleteAll();
+    void deleteUser(User user);
+//    void updateUser(User user);
     long userCount();
+//    User findById(long id);
 }

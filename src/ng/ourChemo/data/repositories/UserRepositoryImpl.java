@@ -13,7 +13,6 @@ public class UserRepositoryImpl implements UserRepository{
     public void saveUser(User user) {
         user.setId(++count);
         users.add(user);
-
     }
 
     @Override
@@ -21,5 +20,14 @@ public class UserRepositoryImpl implements UserRepository{
         return users.size();
     }
 
+    @Override
+    public void deleteAll(){
+        users.clear();
+        count = 0;
+    }
 
+    @Override
+    public void deleteUser(User user){
+        users.remove(user);
+    }
 }

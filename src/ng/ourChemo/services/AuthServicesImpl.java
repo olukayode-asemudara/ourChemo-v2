@@ -9,6 +9,7 @@ import ng.ourChemo.dtos.responses.RegisterUserResponses;
 public class AuthServicesImpl implements AuthServices {
 
     UserRepository userRepository = new UserRepositoryImpl();
+
     @Override
     public RegisterUserResponses registerUser(RegisterUserRequest userRequest) {
         User newUser = new User();
@@ -23,6 +24,4 @@ public class AuthServicesImpl implements AuthServices {
 
         return userResponses;
     }
-
-
 }
