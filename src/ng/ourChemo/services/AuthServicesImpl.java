@@ -12,6 +12,10 @@ public class AuthServicesImpl implements AuthServices {
 
     @Override
     public RegisterUserResponses registerUser(RegisterUserRequest userRequest) {
+        if(userRequest == null) throw new IllegalArgumentException("Cannot register a null user");
+        if(userRequest.getName().equals(" ") || userRequest.getName().contains(" ")) throw new IllegalArgumentException("name cannot have whitespaces or empty field");
+        if(userRequest.getUsername().equals(" ") || userRequest.getUsername().contains(" ")) throw new IllegalArgumentException("username cannot have whitespaces or empty field");
+        if(userRequest.getPassword().equals(" ") || userRequest.getPassword().contains(" ")) throw new IllegalArgumentException("password cannot have whitespaces or empty field");
         User newUser = new User();
         newUser.setUsername(userRequest.getUsername());
         newUser.setPassword(userRequest.getPassword());

@@ -45,4 +45,6 @@ public class UserRepositoryImplTest {
         userRepository.deleteUser(newUser);
         assertEquals(0, userRepository.userCount());
     }
+
+
 }
