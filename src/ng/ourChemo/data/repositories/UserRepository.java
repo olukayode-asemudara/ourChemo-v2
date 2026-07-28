@@ -8,5 +8,5 @@ public interface UserRepository {
     void deleteUser(User user);
 //    void updateUser(User user);
     long userCount();
-//    User findById(long id);
+    User findByUsername(String username);
 }

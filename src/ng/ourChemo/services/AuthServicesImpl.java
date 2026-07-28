@@ -3,12 +3,14 @@ package ng.ourChemo.services;
 import ng.ourChemo.data.models.User;
 import ng.ourChemo.data.repositories.UserRepository;
 import ng.ourChemo.data.repositories.UserRepositoryImpl;
+import ng.ourChemo.dtos.requests.DeleteUserRequest;
 import ng.ourChemo.dtos.requests.RegisterUserRequest;
+import ng.ourChemo.dtos.responses.DeleteUserResponse;
 import ng.ourChemo.dtos.responses.RegisterUserResponses;
 
 public class AuthServicesImpl implements AuthServices {
 
-    UserRepository userRepository = new UserRepositoryImpl();
+    private final UserRepository userRepository = new UserRepositoryImpl();
 
     @Override
     public RegisterUserResponses registerUser(RegisterUserRequest userRequest) {
@@ -16,6 +18,9 @@ public class AuthServicesImpl implements AuthServices {
         if(userRequest.getName().equals(" ") || userRequest.getName().contains(" ")) throw new IllegalArgumentException("name cannot have whitespaces or empty field");
         if(userRequest.getUsername().equals(" ") || userRequest.getUsername().contains(" ")) throw new IllegalArgumentException("username cannot have whitespaces or empty field");
         if(userRequest.getPassword().equals(" ") || userRequest.getPassword().contains(" ")) throw new IllegalArgumentException("password cannot have whitespaces or empty field");
+        if(userRepository.findByUsername(userRequest.getUsername()) != null){
+            throw new IllegalArgumentException("Username already exists");
+        }
         User newUser = new User();
         newUser.setUsername(userRequest.getUsername());
         newUser.setPassword(userRequest.getPassword());
@@ -27,5 +32,19 @@ public class AuthServicesImpl implements AuthServices {
         userResponses.setName(newUser.getName());
 
         return userResponses;
+    }
+
+    @Override
+    public DeleteUserResponse deleteUser(DeleteUserRequest userRequest) {
+        if (userRequest == null) {
+            throw new IllegalArgumentException("Request cannot be null");
+        }
+        User user = userRepository.findByUsername(userRequest.getUserName());
+        if (user == null) {
+            throw new IllegalArgumentException("User does not exist");
+        }
+        userRepository.deleteUser(user);
+        DeleteUserResponse response = new DeleteUserResponse();
+        return response;
     }
 }

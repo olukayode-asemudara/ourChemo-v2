@@ -30,4 +30,14 @@ public class UserRepositoryImpl implements UserRepository{
     public void deleteUser(User user){
         users.remove(user);
     }
+
+    @Override
+    public User findByUsername(String username) {
+        for (User user : users) {
+            if (user.getUsername().equals(username)) {
+                return user;
+            }
+        }
+        return null;
+    }
 }

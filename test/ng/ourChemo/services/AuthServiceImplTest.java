@@ -1,8 +1,11 @@
 package ng.ourChemo.services;
 
+import ng.ourChemo.data.models.User;
 import ng.ourChemo.data.repositories.UserRepository;
 import ng.ourChemo.data.repositories.UserRepositoryImpl;
+import ng.ourChemo.dtos.requests.DeleteUserRequest;
 import ng.ourChemo.dtos.requests.RegisterUserRequest;
+import ng.ourChemo.dtos.responses.DeleteUserResponse;
 import ng.ourChemo.dtos.responses.RegisterUserResponses;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,10 +17,14 @@ public class AuthServiceImplTest {
 
     private UserRepository userRepository;
     private RegisterUserRequest userRequest;
+    private AuthServices authServices;
+
     @BeforeEach
     public void setUp(){
         userRepository = new UserRepositoryImpl();
         userRequest = new RegisterUserRequest();
+        authServices = new AuthServicesImpl();
+        userRepository.deleteAll();
     }
 
     @Test
@@ -25,38 +32,82 @@ public class AuthServiceImplTest {
         userRequest.setUsername("kayus");
         userRequest.setPassword("kayuskay");
         userRequest.setName("Olukayode");
-        AuthServices authServices = new AuthServicesImpl();
         RegisterUserResponses userResponses = authServices.registerUser(userRequest);
-
         assertEquals(1, userRepository.userCount());
     }
 
     @Test
-    public void testEmptyUserCredentials(){
-        AuthServices authServices = new AuthServicesImpl();
+    public void testNullUser(){
         assertThrows(IllegalArgumentException.class, () -> authServices.registerUser(null));
     }
 
     @Test
-    public void testUserNameIsEmpty(){
+    public void testEmptyUserCredentials(){
        userRequest.setName(" ");
         userRequest.setPassword(" ");
         userRequest.setUsername(" ");
-        AuthServices authServices = new AuthServicesImpl();
-
         assertThrows(IllegalArgumentException.class, () -> authServices.registerUser(userRequest));
 
     }
 
     @Test
     public void testUserNameHasWhiteSpaces(){
-        userRequest.setName(" kaysolar  ");
-        userRequest.setPassword("password");
-        userRequest.setUsername("kayOne");
-        AuthServices authServices = new AuthServicesImpl();
-
+        userRequest.setName(" kaysolar ");
+        userRequest.setPassword(" password ");
+        userRequest.setUsername(" kayOne ");
         assertThrows(IllegalArgumentException.class, () -> authServices.registerUser(userRequest));
+    }
 
+    @Test
+    public void testAddUsersWithSimilarCredentials() {
+        userRequest.setName("Kayode");
+        userRequest.setUsername("kayus");
+        userRequest.setPassword("password");
+        authServices.registerUser(userRequest);
+
+        userRequest.setName("Kayode");
+        userRequest.setUsername("kayus");
+        userRequest.setPassword("password");
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> authServices.registerUser(userRequest)
+        );
+        assertEquals(1, userRepository.userCount());
+    }
+
+    @Test
+    public void testTwoUsersWithSameNameButDifferentUserName(){
+        userRequest.setName("Kayode");
+        userRequest.setUsername("kayus");
+        userRequest.setPassword("password");
+        authServices.registerUser(userRequest);
+
+        RegisterUserRequest secondUser = new RegisterUserRequest();
+        secondUser.setName("Kayode");
+        secondUser.setUsername("ola-eri");
+        secondUser.setPassword("password");
+        authServices.registerUser(secondUser);
+        assertEquals(2, userRepository.userCount());
+    }
+
+    @Test
+    public void testCreateTwoUsersDeleteOne(){
+        userRequest.setName("Kayode");
+        userRequest.setUsername("kayus");
+        userRequest.setPassword("password");
+        authServices.registerUser(userRequest);
+
+        RegisterUserRequest secondUser = new RegisterUserRequest();
+        secondUser.setName("Asemudara");
+        secondUser.setUsername("ola-eri");
+        secondUser.setPassword("password");
+        authServices.registerUser(secondUser);
+        DeleteUserRequest deleteRequest = new DeleteUserRequest();
+        deleteRequest.setUserName("ola-eri");
+        authServices.deleteUser(deleteRequest);
+//        User user = userRepository.findByUsername("ola-eri");
+//        userRepository.deleteUser(user);
+        assertEquals(1, userRepository.userCount());
     }
 
 }

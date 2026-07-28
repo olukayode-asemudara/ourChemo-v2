@@ -1,6 +1,7 @@
 package ng.ourChemo.data.repositories;
 
 import ng.ourChemo.data.models.Drug;
+import ng.ourChemo.data.models.User;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,11 @@ public class DrugRepositoryImpl  implements DrugRepository{
     }
 
     @Override
+    public void deleteDrug(Drug drug){
+        drugs.remove(drug);
+    }
+
+    @Override
     public void deleteAll(){
         drugs.clear();
     }
@@ -24,5 +30,15 @@ public class DrugRepositoryImpl  implements DrugRepository{
     @Override
     public long drugCount(){
         return drugs.size();
+    }
+
+    @Override
+    public Drug findByName(String drugName) {
+        for (Drug drug : drugs) {
+            if (drug.getName().equals(drugName)) {
+                return drug;
+            }
+        }
+        return null;
     }
 }
