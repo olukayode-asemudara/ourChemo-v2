@@ -4,14 +4,15 @@ import ng.ourChemo.data.models.User;
 import ng.ourChemo.data.repositories.UserRepository;
 import ng.ourChemo.data.repositories.UserRepositoryImpl;
 import ng.ourChemo.dtos.requests.DeleteUserRequest;
+import ng.ourChemo.dtos.requests.LoginUserRequest;
 import ng.ourChemo.dtos.requests.RegisterUserRequest;
 import ng.ourChemo.dtos.responses.DeleteUserResponse;
+import ng.ourChemo.dtos.responses.LoginUserResponse;
 import ng.ourChemo.dtos.responses.RegisterUserResponses;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class AuthServiceImplTest {
 
@@ -110,4 +111,39 @@ public class AuthServiceImplTest {
         assertEquals(1, userRepository.userCount());
     }
 
+    @Test
+    public void testCreateTwoUsersDeleteAll(){
+        userRequest.setName("Kayode");
+        userRequest.setUsername("kayus");
+        userRequest.setPassword("password");
+        authServices.registerUser(userRequest);
+
+        RegisterUserRequest secondUser = new RegisterUserRequest();
+        secondUser.setName("Asemudara");
+        secondUser.setUsername("ola-eri");
+        secondUser.setPassword("password");
+        authServices.registerUser(secondUser);
+        authServices.deleteUsers();
+
+        assertEquals(0, userRepository.userCount());
+    }
+
+    @Test
+    public void testRegisteredUserCanLogin() {
+        userRequest.setName("Kayode");
+        userRequest.setUsername("kayus");
+        userRequest.setPassword("password");
+        authServices.registerUser(userRequest);
+
+        User user = userRepository.findByUsername("kayus");
+        assertFalse(user.isLoggedIn());
+
+        LoginUserRequest loginRequest = new LoginUserRequest();
+        loginRequest.setUsername("kayus");
+        loginRequest.setPassword("password");
+
+        authServices.loginUser(loginRequest);
+
+        assertTrue(user.isLoggedIn());
+    }
 }

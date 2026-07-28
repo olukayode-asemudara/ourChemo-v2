@@ -5,7 +5,15 @@ public class User {
     private String name;
     private String username;
     private String password;
+    private boolean loggedIn;
 
+    public boolean isLoggedIn() {
+        return loggedIn;
+    }
+
+    public void setLoggedIn(boolean loggedIn) {
+        this.loggedIn = loggedIn;
+    }
 
     public long getId() {
         return id;

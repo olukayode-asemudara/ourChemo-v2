@@ -4,8 +4,10 @@ import ng.ourChemo.data.models.User;
 import ng.ourChemo.data.repositories.UserRepository;
 import ng.ourChemo.data.repositories.UserRepositoryImpl;
 import ng.ourChemo.dtos.requests.DeleteUserRequest;
+import ng.ourChemo.dtos.requests.LoginUserRequest;
 import ng.ourChemo.dtos.requests.RegisterUserRequest;
 import ng.ourChemo.dtos.responses.DeleteUserResponse;
+import ng.ourChemo.dtos.responses.LoginUserResponse;
 import ng.ourChemo.dtos.responses.RegisterUserResponses;
 
 public class AuthServicesImpl implements AuthServices {
@@ -45,6 +47,24 @@ public class AuthServicesImpl implements AuthServices {
         }
         userRepository.deleteUser(user);
         DeleteUserResponse response = new DeleteUserResponse();
+        return response;
+    }
+
+    public void deleteUsers(){
+        userRepository.deleteAll();
+    }
+
+    public LoginUserResponse loginUser(LoginUserRequest loginRequest){
+        if (loginRequest == null) throw new IllegalArgumentException("Login request cannot be null");
+        userRepository.findByUsername(loginRequest.getUsername());
+        User user = userRepository.findByUsername(loginRequest.getUsername());
+        if (user == null) throw new IllegalArgumentException("User does not exist");
+        if (!user.getPassword().equals(loginRequest.getPassword())) throw new IllegalArgumentException("Invalid password");
+        if (user.isLoggedIn()) throw new IllegalArgumentException("User is already logged in");
+
+        user.setLoggedIn(true);
+        LoginUserResponse response = new LoginUserResponse();
+        response.setUsername(user.getUsername());
         return response;
     }
 }
