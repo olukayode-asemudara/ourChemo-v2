@@ -6,7 +6,7 @@ public interface UserRepository {
     void saveUser(User user);
     void deleteAll();
     void deleteUser(User user);
-//    void updateUser(User user);
+    void updateUser(User user);
     long userCount();
     User findByUsername(String username);
 }

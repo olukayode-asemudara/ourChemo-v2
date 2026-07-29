@@ -7,6 +7,6 @@ public interface DrugRepository {
     void deleteDrug(Drug drug);
     void deleteAll();
     long drugCount();
-//    void updateDrug();
+    void updateDrug(Drug updatedDrug);
     Drug findByName(String drugName);
 }

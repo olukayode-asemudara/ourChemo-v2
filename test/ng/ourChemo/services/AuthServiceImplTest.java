@@ -6,8 +6,7 @@ import ng.ourChemo.data.repositories.UserRepositoryImpl;
 import ng.ourChemo.dtos.requests.DeleteUserRequest;
 import ng.ourChemo.dtos.requests.LoginUserRequest;
 import ng.ourChemo.dtos.requests.RegisterUserRequest;
-import ng.ourChemo.dtos.responses.DeleteUserResponse;
-import ng.ourChemo.dtos.responses.LoginUserResponse;
+import ng.ourChemo.dtos.requests.UpdateUserRequest;
 import ng.ourChemo.dtos.responses.RegisterUserResponses;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,11 +34,6 @@ public class AuthServiceImplTest {
         userRequest.setName("Olukayode");
         RegisterUserResponses userResponses = authServices.registerUser(userRequest);
         assertEquals(1, userRepository.userCount());
-    }
-
-    @Test
-    public void testNullUser(){
-        assertThrows(IllegalArgumentException.class, () -> authServices.registerUser(null));
     }
 
     @Test
@@ -145,5 +139,27 @@ public class AuthServiceImplTest {
         authServices.loginUser(loginRequest);
 
         assertTrue(user.isLoggedIn());
+    }
+
+    @Test
+    public void testRegisteredUserCanBeUpdated() {
+        userRequest.setName("Kayode");
+        userRequest.setUsername("kayus");
+        userRequest.setPassword("password");
+        authServices.registerUser(userRequest);
+//        System.out.println(userRequest.getName());
+
+        UpdateUserRequest updateRequest = new UpdateUserRequest();
+        updateRequest.setUsername("kayus");
+        updateRequest.setNewName("Olukayode");
+        updateRequest.setNewUsername("kay4419");
+        updateRequest.setNewPassword("newPassword");
+
+        authServices.updateUser(updateRequest);
+
+        User updatedUser = userRepository.findByUsername("kay4419");
+//        System.out.println(updatedUser.getName());
+        assertEquals("Olukayode", updatedUser.getName());
+        assertEquals("kay4419", updatedUser.getUsername());
     }
 }

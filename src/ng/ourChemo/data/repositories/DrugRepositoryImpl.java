@@ -41,4 +41,14 @@ public class DrugRepositoryImpl  implements DrugRepository{
         }
         return null;
     }
+
+    @Override
+    public void updateDrug(Drug updatedDrug) {
+        for (int index = 0; index < drugs.size(); index++) {
+            if (drugs.get(index).getId() == updatedDrug.getId()) {
+                drugs.set(index, updatedDrug);
+                return;
+            }
+        }
+    }
 }

@@ -40,4 +40,14 @@ public class UserRepositoryImpl implements UserRepository{
         }
         return null;
     }
+
+    @Override
+    public void updateUser(User updatedUser) {
+        for (int index = 0; index < users.size(); index++) {
+            if (users.get(index).getId() == updatedUser.getId()) {
+                users.set(index, updatedUser);
+                return;
+            }
+        }
+    }
 }

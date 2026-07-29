@@ -6,9 +6,11 @@ import ng.ourChemo.data.repositories.UserRepositoryImpl;
 import ng.ourChemo.dtos.requests.DeleteUserRequest;
 import ng.ourChemo.dtos.requests.LoginUserRequest;
 import ng.ourChemo.dtos.requests.RegisterUserRequest;
+import ng.ourChemo.dtos.requests.UpdateUserRequest;
 import ng.ourChemo.dtos.responses.DeleteUserResponse;
 import ng.ourChemo.dtos.responses.LoginUserResponse;
 import ng.ourChemo.dtos.responses.RegisterUserResponses;
+import ng.ourChemo.dtos.responses.UpdateUserResponse;
 
 public class AuthServicesImpl implements AuthServices {
 
@@ -65,6 +67,23 @@ public class AuthServicesImpl implements AuthServices {
         user.setLoggedIn(true);
         LoginUserResponse response = new LoginUserResponse();
         response.setUsername(user.getUsername());
+        return response;
+    }
+
+    public UpdateUserResponse updateUser(UpdateUserRequest userRequest){
+        if(userRequest == null) throw new IllegalArgumentException("Cannot update a null user");
+        User user = userRepository.findByUsername(userRequest.getUsername());
+        if (user == null) throw new IllegalArgumentException("User does not exist");
+
+        user.setName(userRequest.getNewName());
+        user.setUsername(userRequest.getNewUsername());
+        user.setPassword(userRequest.getNewPassword());
+
+        UpdateUserResponse response = new UpdateUserResponse();
+
+        response.setNewUsername(user.getName());
+        response.setUsername(user.getUsername());
+
         return response;
     }
 }
