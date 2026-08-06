@@ -34,7 +34,6 @@ public class ChemistServiceImpl implements ChemistService {
             throw new IllegalArgumentException("Drug already exists");
 
         Drug newDrug = DrugMapper.mapDrug(drugRequest);
-
         repository.saveDrug(newDrug);
 
         return DrugMapper.mapDrugResponse(newDrug);

@@ -147,7 +147,6 @@ public class AuthServiceImplTest {
         userRequest.setUsername("kayus");
         userRequest.setPassword("password");
         authServices.registerUser(userRequest);
-//        System.out.println(userRequest.getName());
 
         UpdateUserRequest updateRequest = new UpdateUserRequest();
         updateRequest.setUsername("kayus");
@@ -158,7 +157,6 @@ public class AuthServiceImplTest {
         authServices.updateUser(updateRequest);
 
         User updatedUser = userRepository.findByUsername("kay4419");
-//        System.out.println(updatedUser.getName());
         assertEquals("Olukayode", updatedUser.getName());
         assertEquals("kay4419", updatedUser.getUsername());
     }

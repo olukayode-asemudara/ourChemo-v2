@@ -11,6 +11,7 @@ import ng.ourChemo.dtos.responses.DeleteUserResponse;
 import ng.ourChemo.dtos.responses.LoginUserResponse;
 import ng.ourChemo.dtos.responses.RegisterUserResponse;
 import ng.ourChemo.dtos.responses.UpdateUserResponse;
+import ng.ourChemo.utils.UserMapper;
 
 public class AuthServicesImpl implements AuthServices {
 
@@ -25,17 +26,11 @@ public class AuthServicesImpl implements AuthServices {
         if(userRepository.findByUsername(userRequest.getUsername()) != null){
             throw new IllegalArgumentException("Username already exists");
         }
-        User newUser = new User();
-        newUser.setUsername(userRequest.getUsername());
-        newUser.setPassword(userRequest.getPassword());
-        newUser.setName(userRequest.getName());
+
+        User newUser = UserMapper.mapUser(userRequest);
         userRepository.saveUser(newUser);
 
-        RegisterUserResponse userResponses = new RegisterUserResponse();
-        userResponses.setUsername(newUser.getUsername());
-        userResponses.setName(newUser.getName());
-
-        return userResponses;
+        return UserMapper.mapUserResponse(newUser);
     }
 
     @Override
@@ -70,20 +65,17 @@ public class AuthServicesImpl implements AuthServices {
         return response;
     }
 
-    public UpdateUserResponse updateUser(UpdateUserRequest userRequest){
-        if(userRequest == null) throw new IllegalArgumentException("Cannot update a null user");
+    public UpdateUserResponse updateUser(UpdateUserRequest userRequest) {
+
+        if (userRequest == null) throw new IllegalArgumentException("Cannot update a null user");
         User user = userRepository.findByUsername(userRequest.getUsername());
-        if (user == null) throw new IllegalArgumentException("User does not exist");
 
-        user.setName(userRequest.getNewName());
-        user.setUsername(userRequest.getNewUsername());
-        user.setPassword(userRequest.getNewPassword());
+        if (user == null) throw new IllegalArgumentException("User not found");
 
-        UpdateUserResponse response = new UpdateUserResponse();
+        UserMapper.mapUserUpdate(user, userRequest);
+        userRepository.saveUser(user);
 
-        response.setNewUsername(user.getName());
-        response.setUsername(user.getUsername());
-
-        return response;
+        return UserMapper.mapUpdateUserResponse(user);
     }
+
 }
