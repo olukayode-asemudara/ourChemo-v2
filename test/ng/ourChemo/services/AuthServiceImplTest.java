@@ -7,7 +7,7 @@ import ng.ourChemo.dtos.requests.DeleteUserRequest;
 import ng.ourChemo.dtos.requests.LoginUserRequest;
 import ng.ourChemo.dtos.requests.RegisterUserRequest;
 import ng.ourChemo.dtos.requests.UpdateUserRequest;
-import ng.ourChemo.dtos.responses.RegisterUserResponses;
+import ng.ourChemo.dtos.responses.RegisterUserResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +32,7 @@ public class AuthServiceImplTest {
         userRequest.setUsername("kayus");
         userRequest.setPassword("kayuskay");
         userRequest.setName("Olukayode");
-        RegisterUserResponses userResponses = authServices.registerUser(userRequest);
+        RegisterUserResponse userResponses = authServices.registerUser(userRequest);
         assertEquals(1, userRepository.userCount());
     }
 

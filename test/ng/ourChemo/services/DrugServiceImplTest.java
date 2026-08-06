@@ -6,7 +6,7 @@ import ng.ourChemo.data.repositories.DrugRepositoryImpl;
 import ng.ourChemo.dtos.requests.CreateDrugRequest;
 import ng.ourChemo.dtos.requests.DeleteDrugRequest;
 import ng.ourChemo.dtos.requests.UpdateDrugRequest;
-import ng.ourChemo.dtos.responses.CreateDrugResponses;
+import ng.ourChemo.dtos.responses.CreateDrugResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,13 +18,13 @@ public class DrugServiceImplTest {
 
     private DrugRepository drugRepository;
     private CreateDrugRequest drugRequest;
-    private DrugServices drugServices;
+    private ChemistService chemistService;
 
     @BeforeEach
     public void setUp() {
         drugRepository = new DrugRepositoryImpl();
         drugRequest = new CreateDrugRequest();
-        drugServices = new DrugServicesImpl();
+        chemistService = new ChemistServiceImpl();
         drugRepository.deleteAll();
     }
 
@@ -34,7 +34,7 @@ public class DrugServiceImplTest {
         drugRequest.setBrand("Emzor");
         drugRequest.setQuantity(50);
 
-        CreateDrugResponses response = drugServices.createDrug(drugRequest);
+        CreateDrugResponse response = chemistService.createDrug(drugRequest);
 
         assertEquals(1, drugRepository.drugCount());
     }
@@ -47,7 +47,7 @@ public class DrugServiceImplTest {
         request.setQuantity(100);
         request.setExpiryDate(YearMonth.of(2028, 12));
 
-        drugServices.createDrug(request);
+        chemistService.createDrug(request);
 
         Drug drug = drugRepository.findByName("Paracetamol");
 
@@ -62,7 +62,7 @@ public class DrugServiceImplTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> drugServices.createDrug(drugRequest)
+                () -> chemistService.createDrug(drugRequest)
         );
     }
 
@@ -74,7 +74,7 @@ public class DrugServiceImplTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> drugServices.createDrug(drugRequest)
+                () -> chemistService.createDrug(drugRequest)
         );
     }
 
@@ -83,7 +83,7 @@ public class DrugServiceImplTest {
         drugRequest.setName("Paracetamol");
         drugRequest.setBrand("Emzor");
         drugRequest.setQuantity(50);
-        drugServices.createDrug(drugRequest);
+        chemistService.createDrug(drugRequest);
 
         drugRequest.setName("Paracetamol");
         drugRequest.setBrand("Emzor");
@@ -91,7 +91,7 @@ public class DrugServiceImplTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> drugServices.createDrug(drugRequest)
+                () -> chemistService.createDrug(drugRequest)
         );
 
         assertEquals(1, drugRepository.drugCount());
@@ -102,14 +102,14 @@ public class DrugServiceImplTest {
         drugRequest.setName("Paracetamol");
         drugRequest.setBrand("Emzor");
         drugRequest.setQuantity(50);
-        drugServices.createDrug(drugRequest);
+        chemistService.createDrug(drugRequest);
 
         CreateDrugRequest secondDrug = new CreateDrugRequest();
         secondDrug.setName("Ibuprofen");
         secondDrug.setBrand("Fidson");
         secondDrug.setQuantity(100);
 
-        drugServices.createDrug(secondDrug);
+        chemistService.createDrug(secondDrug);
 
         assertEquals(2, drugRepository.drugCount());
     }
@@ -119,19 +119,19 @@ public class DrugServiceImplTest {
         drugRequest.setName("Paracetamol");
         drugRequest.setBrand("Emzor");
         drugRequest.setQuantity(50);
-        drugServices.createDrug(drugRequest);
+        chemistService.createDrug(drugRequest);
 
         CreateDrugRequest secondDrug = new CreateDrugRequest();
         secondDrug.setName("Ibuprofen");
         secondDrug.setBrand("Fidson");
         secondDrug.setQuantity(100);
 
-        drugServices.createDrug(secondDrug);
+        chemistService.createDrug(secondDrug);
 
         DeleteDrugRequest deleteRequest = new DeleteDrugRequest();
         deleteRequest.setName("Ibuprofen");
 
-        drugServices.deleteDrug(deleteRequest);
+        chemistService.deleteDrug(deleteRequest);
 
         assertEquals(1, drugRepository.drugCount());
     }
@@ -142,16 +142,16 @@ public class DrugServiceImplTest {
         drugRequest.setBrand("Emzor");
         drugRequest.setQuantity(50);
 
-        drugServices.createDrug(drugRequest);
+        chemistService.createDrug(drugRequest);
 
         CreateDrugRequest secondDrug = new CreateDrugRequest();
         secondDrug.setName("Ibuprofen");
         secondDrug.setBrand("Fidson");
         secondDrug.setQuantity(100);
 
-        drugServices.createDrug(secondDrug);
+        chemistService.createDrug(secondDrug);
 
-        drugServices.deleteDrugs();
+        chemistService.deleteDrugs();
 
         assertEquals(0, drugRepository.drugCount());
     }
@@ -163,7 +163,7 @@ public class DrugServiceImplTest {
         drugRequest.setBrand("Emzor");
         drugRequest.setQuantity(50);
 
-        drugServices.createDrug(drugRequest);
+        chemistService.createDrug(drugRequest);
 
         UpdateDrugRequest updateRequest = new UpdateDrugRequest();
         updateRequest.setName("Paracetamol");
@@ -171,7 +171,7 @@ public class DrugServiceImplTest {
         updateRequest.setNewBrand("GSK");
         updateRequest.setNewQuantity(120);
 
-        drugServices.updateDrug(updateRequest);
+        chemistService.updateDrug(updateRequest);
 
         Drug updatedDrug = drugRepository.findByName("Panadol");
 

@@ -3,13 +3,13 @@ package ng.ourChemo.services;
 import ng.ourChemo.dtos.requests.CreateDrugRequest;
 import ng.ourChemo.dtos.requests.DeleteDrugRequest;
 import ng.ourChemo.dtos.requests.UpdateDrugRequest;
-import ng.ourChemo.dtos.responses.CreateDrugResponses;
+import ng.ourChemo.dtos.responses.CreateDrugResponse;
 import ng.ourChemo.dtos.responses.DeleteDrugResponse;
 import ng.ourChemo.dtos.responses.UpdateDrugResponse;
 
-public interface DrugServices {
+public interface ChemistService {
 
-    CreateDrugResponses createDrug(CreateDrugRequest drugRequest);
+    CreateDrugResponse createDrug(CreateDrugRequest drugRequest);
 
     DeleteDrugResponse deleteDrug(DeleteDrugRequest drugRequest);
 

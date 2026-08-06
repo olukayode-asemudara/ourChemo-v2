@@ -6,16 +6,17 @@ import ng.ourChemo.data.repositories.DrugRepositoryImpl;
 import ng.ourChemo.dtos.requests.CreateDrugRequest;
 import ng.ourChemo.dtos.requests.DeleteDrugRequest;
 import ng.ourChemo.dtos.requests.UpdateDrugRequest;
-import ng.ourChemo.dtos.responses.CreateDrugResponses;
+import ng.ourChemo.dtos.responses.CreateDrugResponse;
 import ng.ourChemo.dtos.responses.DeleteDrugResponse;
 import ng.ourChemo.dtos.responses.UpdateDrugResponse;
+import ng.ourChemo.utils.DrugMapper;
 
-public class DrugServicesImpl implements DrugServices {
+public class ChemistServiceImpl implements ChemistService {
 
     private final DrugRepository repository = new DrugRepositoryImpl();
 
     @Override
-    public CreateDrugResponses createDrug(CreateDrugRequest drugRequest) {
+    public CreateDrugResponse createDrug(CreateDrugRequest drugRequest) {
 
         if (drugRequest == null)
             throw new IllegalArgumentException("Cannot create a null drug");
@@ -32,21 +33,11 @@ public class DrugServicesImpl implements DrugServices {
         if (repository.findByName(drugRequest.getName()) != null)
             throw new IllegalArgumentException("Drug already exists");
 
-        Drug newDrug = new Drug();
-        newDrug.setName(drugRequest.getName());
-        newDrug.setBrand(drugRequest.getBrand());
-        newDrug.setQuantity(drugRequest.getQuantity());
-        newDrug.setExpiryDate(drugRequest.getExpiryDate());
+        Drug newDrug = DrugMapper.mapDrug(drugRequest);
 
         repository.saveDrug(newDrug);
 
-        CreateDrugResponses response = new CreateDrugResponses();
-        response.setName(newDrug.getName());
-        response.setBrand(newDrug.getBrand());
-        response.setQuantity(newDrug.getQuantity());
-        response.setExpiryDate(newDrug.getExpiryDate());
-
-        return response;
+        return DrugMapper.mapDrugResponse(newDrug);
     }
 
     @Override
@@ -62,9 +53,7 @@ public class DrugServicesImpl implements DrugServices {
 
         repository.deleteDrug(drug);
 
-        DeleteDrugResponse response = new DeleteDrugResponse();
-
-        return response;
+        return new DeleteDrugResponse();
     }
 
     @Override
@@ -83,9 +72,9 @@ public class DrugServicesImpl implements DrugServices {
         if (drug == null)
             throw new IllegalArgumentException("Drug does not exist");
 
-        drug.setName(drugRequest.getName());
-        drug.setBrand(drugRequest.getBrand());
-        drug.setQuantity(drugRequest.getQuantity());
+        drug.setName(drugRequest.getNewName());
+        drug.setBrand(drugRequest.getNewBrand());
+        drug.setQuantity(drugRequest.getNewQuantity());
 
         UpdateDrugResponse response = new UpdateDrugResponse();
         response.setNewName(drug.getName());

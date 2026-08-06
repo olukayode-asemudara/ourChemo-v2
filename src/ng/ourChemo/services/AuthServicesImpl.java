@@ -9,7 +9,7 @@ import ng.ourChemo.dtos.requests.RegisterUserRequest;
 import ng.ourChemo.dtos.requests.UpdateUserRequest;
 import ng.ourChemo.dtos.responses.DeleteUserResponse;
 import ng.ourChemo.dtos.responses.LoginUserResponse;
-import ng.ourChemo.dtos.responses.RegisterUserResponses;
+import ng.ourChemo.dtos.responses.RegisterUserResponse;
 import ng.ourChemo.dtos.responses.UpdateUserResponse;
 
 public class AuthServicesImpl implements AuthServices {
@@ -17,7 +17,7 @@ public class AuthServicesImpl implements AuthServices {
     private final UserRepository userRepository = new UserRepositoryImpl();
 
     @Override
-    public RegisterUserResponses registerUser(RegisterUserRequest userRequest) {
+    public RegisterUserResponse registerUser(RegisterUserRequest userRequest) {
         if(userRequest == null) throw new IllegalArgumentException("Cannot register a null user");
         if(userRequest.getName().equals(" ") || userRequest.getName().contains(" ")) throw new IllegalArgumentException("name cannot have whitespaces or empty field");
         if(userRequest.getUsername().equals(" ") || userRequest.getUsername().contains(" ")) throw new IllegalArgumentException("username cannot have whitespaces or empty field");
@@ -31,7 +31,7 @@ public class AuthServicesImpl implements AuthServices {
         newUser.setName(userRequest.getName());
         userRepository.saveUser(newUser);
 
-        RegisterUserResponses userResponses = new RegisterUserResponses();
+        RegisterUserResponse userResponses = new RegisterUserResponse();
         userResponses.setUsername(newUser.getUsername());
         userResponses.setName(newUser.getName());
 

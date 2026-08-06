@@ -2,7 +2,7 @@ package ng.ourChemo.dtos.responses;
 
 import java.time.YearMonth;
 
-public class CreateDrugResponses {
+public class CreateDrugResponse {
     private long id;
     private String name;
     private String brand;
