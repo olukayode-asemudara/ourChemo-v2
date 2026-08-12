@@ -1,12 +1,8 @@
 package ng.ourChemo.data.repositories;
 
 import ng.ourChemo.data.models.Drug;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface DrugRepository {
-    void saveDrug(Drug drug);
-    void deleteDrug(Drug drug);
-    void deleteAll();
-    long drugCount();
-    void updateDrug(Drug updatedDrug);
+public interface DrugRepository extends MongoRepository<Drug, String> {
     Drug findByName(String drugName);
 }

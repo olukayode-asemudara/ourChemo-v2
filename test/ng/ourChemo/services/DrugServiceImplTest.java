@@ -2,27 +2,29 @@ package ng.ourChemo.services;
 
 import ng.ourChemo.data.models.Drug;
 import ng.ourChemo.data.repositories.DrugRepository;
-import ng.ourChemo.data.repositories.DrugRepositoryImpl;
 import ng.ourChemo.dtos.requests.CreateDrugRequest;
 import ng.ourChemo.dtos.requests.DeleteDrugRequest;
 import ng.ourChemo.dtos.requests.UpdateDrugRequest;
 import ng.ourChemo.dtos.responses.CreateDrugResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
 
 import java.time.YearMonth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@DataMongoTest
 public class DrugServiceImplTest {
 
+    @Autowired
     private DrugRepository drugRepository;
     private CreateDrugRequest drugRequest;
     private ChemistService chemistService;
 
     @BeforeEach
     public void setUp() {
-        drugRepository = new DrugRepositoryImpl();
         drugRequest = new CreateDrugRequest();
         chemistService = new ChemistServiceImpl();
         drugRepository.deleteAll();
@@ -36,7 +38,7 @@ public class DrugServiceImplTest {
 
         CreateDrugResponse response = chemistService.createDrug(drugRequest);
 
-        assertEquals(1, drugRepository.drugCount());
+        assertEquals(1, drugRepository.count());
     }
 
     @Test
@@ -94,7 +96,7 @@ public class DrugServiceImplTest {
                 () -> chemistService.createDrug(drugRequest)
         );
 
-        assertEquals(1, drugRepository.drugCount());
+        assertEquals(1, drugRepository.count());
     }
 
     @Test
@@ -111,7 +113,7 @@ public class DrugServiceImplTest {
 
         chemistService.createDrug(secondDrug);
 
-        assertEquals(2, drugRepository.drugCount());
+        assertEquals(2, drugRepository.count());
     }
 
     @Test
@@ -133,7 +135,7 @@ public class DrugServiceImplTest {
 
         chemistService.deleteDrug(deleteRequest);
 
-        assertEquals(1, drugRepository.drugCount());
+        assertEquals(1, drugRepository.count());
     }
 
     @Test
@@ -153,7 +155,7 @@ public class DrugServiceImplTest {
 
         chemistService.deleteDrugs();
 
-        assertEquals(0, drugRepository.drugCount());
+        assertEquals(0, drugRepository.count());
     }
 
     @Test

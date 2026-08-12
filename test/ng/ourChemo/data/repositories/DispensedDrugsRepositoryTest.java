@@ -3,16 +3,20 @@ package ng.ourChemo.data.repositories;
 import ng.ourChemo.data.models.DispensedDrugs;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@DataMongoTest
 public class DispensedDrugsRepositoryTest {
 
+    @Autowired
     private DispensedDrugsRepository dispensedDrugsRepository;
 
     @BeforeEach
     public void setUp() {
-        dispensedDrugsRepository = new DispensedDrugsRepositoryImpl();
+        dispensedDrugsRepository.deleteAll();
     }
 
     @Test

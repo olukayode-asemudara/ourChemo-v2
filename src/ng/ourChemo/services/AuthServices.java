@@ -1,13 +1,7 @@
 package ng.ourChemo.services;
 
-import ng.ourChemo.dtos.requests.DeleteUserRequest;
-import ng.ourChemo.dtos.requests.LoginUserRequest;
-import ng.ourChemo.dtos.requests.RegisterUserRequest;
-import ng.ourChemo.dtos.requests.UpdateUserRequest;
-import ng.ourChemo.dtos.responses.DeleteUserResponse;
-import ng.ourChemo.dtos.responses.LoginUserResponse;
-import ng.ourChemo.dtos.responses.RegisterUserResponse;
-import ng.ourChemo.dtos.responses.UpdateUserResponse;
+import ng.ourChemo.dtos.requests.*;
+import ng.ourChemo.dtos.responses.*;
 
 public interface AuthServices {
     RegisterUserResponse registerUser(RegisterUserRequest userRequest);
@@ -15,4 +9,5 @@ public interface AuthServices {
     void deleteUsers();
     LoginUserResponse loginUser(LoginUserRequest loginRequest);
     UpdateUserResponse updateUser(UpdateUserRequest userRequest);
+    LogoutUserResponse logoutUser(LogoutUserRequest logoutRequest);
 }

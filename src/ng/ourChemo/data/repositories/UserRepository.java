@@ -1,12 +1,8 @@
 package ng.ourChemo.data.repositories;
 
 import ng.ourChemo.data.models.User;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface UserRepository {
-    void saveUser(User user);
-    void deleteAll();
-    void deleteUser(User user);
-    void updateUser(User user);
-    long userCount();
+public interface UserRepository extends MongoRepository<User, String> {
     User findByUsername(String username);
 }

@@ -2,7 +2,6 @@ package ng.ourChemo.services;
 
 import ng.ourChemo.data.models.Drug;
 import ng.ourChemo.data.repositories.DrugRepository;
-import ng.ourChemo.data.repositories.DrugRepositoryImpl;
 import ng.ourChemo.dtos.requests.CreateDrugRequest;
 import ng.ourChemo.dtos.requests.DeleteDrugRequest;
 import ng.ourChemo.dtos.requests.UpdateDrugRequest;
@@ -10,10 +9,14 @@ import ng.ourChemo.dtos.responses.CreateDrugResponse;
 import ng.ourChemo.dtos.responses.DeleteDrugResponse;
 import ng.ourChemo.dtos.responses.UpdateDrugResponse;
 import ng.ourChemo.utils.DrugMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+@Service
 public class ChemistServiceImpl implements ChemistService {
 
-    private final DrugRepository repository = new DrugRepositoryImpl();
+    @Autowired
+    private DrugRepository repository;
 
     @Override
     public CreateDrugResponse createDrug(CreateDrugRequest drugRequest) {
@@ -34,7 +37,7 @@ public class ChemistServiceImpl implements ChemistService {
             throw new IllegalArgumentException("Drug already exists");
 
         Drug newDrug = DrugMapper.mapDrug(drugRequest);
-        repository.saveDrug(newDrug);
+        repository.save(newDrug);
 
         return DrugMapper.mapDrugResponse(newDrug);
     }
@@ -50,7 +53,7 @@ public class ChemistServiceImpl implements ChemistService {
         if (drug == null)
             throw new IllegalArgumentException("Drug does not exist");
 
-        repository.deleteDrug(drug);
+        repository.delete(drug);
 
         return new DeleteDrugResponse();
     }

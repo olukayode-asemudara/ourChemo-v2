@@ -2,7 +2,6 @@ package ng.ourChemo.services;
 
 import ng.ourChemo.data.models.User;
 import ng.ourChemo.data.repositories.UserRepository;
-import ng.ourChemo.data.repositories.UserRepositoryImpl;
 import ng.ourChemo.dtos.requests.DeleteUserRequest;
 import ng.ourChemo.dtos.requests.LoginUserRequest;
 import ng.ourChemo.dtos.requests.RegisterUserRequest;
@@ -10,18 +9,21 @@ import ng.ourChemo.dtos.requests.UpdateUserRequest;
 import ng.ourChemo.dtos.responses.RegisterUserResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@DataMongoTest
 public class AuthServiceImplTest {
 
+    @Autowired
     private UserRepository userRepository;
     private RegisterUserRequest userRequest;
     private AuthServices authServices;
 
     @BeforeEach
     public void setUp(){
-        userRepository = new UserRepositoryImpl();
         userRequest = new RegisterUserRequest();
         authServices = new AuthServicesImpl();
         userRepository.deleteAll();
@@ -33,7 +35,7 @@ public class AuthServiceImplTest {
         userRequest.setPassword("kayuskay");
         userRequest.setName("Olukayode");
         RegisterUserResponse userResponses = authServices.registerUser(userRequest);
-        assertEquals(1, userRepository.userCount());
+        assertEquals(1, userRepository.count());
     }
 
     @Test
@@ -67,7 +69,7 @@ public class AuthServiceImplTest {
                 IllegalArgumentException.class,
                 () -> authServices.registerUser(userRequest)
         );
-        assertEquals(1, userRepository.userCount());
+        assertEquals(1, userRepository.count());
     }
 
     @Test
@@ -82,7 +84,7 @@ public class AuthServiceImplTest {
         secondUser.setUsername("ola-eri");
         secondUser.setPassword("password");
         authServices.registerUser(secondUser);
-        assertEquals(2, userRepository.userCount());
+        assertEquals(2, userRepository.count());
     }
 
     @Test
@@ -102,7 +104,7 @@ public class AuthServiceImplTest {
         authServices.deleteUser(deleteRequest);
 //        User user = userRepository.findByUsername("ola-eri");
 //        userRepository.deleteUser(user);
-        assertEquals(1, userRepository.userCount());
+        assertEquals(1, userRepository.count());
     }
 
     @Test
@@ -119,7 +121,7 @@ public class AuthServiceImplTest {
         authServices.registerUser(secondUser);
         authServices.deleteUsers();
 
-        assertEquals(0, userRepository.userCount());
+        assertEquals(0, userRepository.count());
     }
 
     @Test
