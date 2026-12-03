@@ -3,41 +3,57 @@ package ng.ourChemo.utils;
 import ng.ourChemo.data.models.User;
 import ng.ourChemo.dtos.requests.RegisterUserRequest;
 import ng.ourChemo.dtos.requests.UpdateUserRequest;
+import ng.ourChemo.dtos.responses.LoginUserResponse;
 import ng.ourChemo.dtos.responses.RegisterUserResponse;
 import ng.ourChemo.dtos.responses.UpdateUserResponse;
 
 public class UserMapper {
 
-    public static User mapUser(RegisterUserRequest userRequest){
+    public static User mapUser(RegisterUserRequest userRequest) {
         User user = new User();
-        user.setName(userRequest.getName());
+        user.setName(userRequest.getName().trim());
+        user.setUsername(userRequest.getUsername().trim());
         user.setPassword(userRequest.getPassword());
-        user.setUsername(userRequest.getUsername());
-
+        user.setLoggedIn(false);
         return user;
     }
 
-    public static RegisterUserResponse mapUserResponse(User user){
-        RegisterUserResponse response = new RegisterUserResponse();
-        response.setName(user.getName());
-        response.setUsername(user.getUsername());
+    public static RegisterUserResponse mapUserResponse(User user) {
+        return new RegisterUserResponse(
+                user.getId(),
+                user.getName(),
+                user.getUsername()
+        );
+    }
 
-        return response;
+    public static LoginUserResponse mapLoginResponse(User user) {
+        return new LoginUserResponse(
+                user.getId(),
+                user.getName(),
+                user.getUsername(),
+                user.isLoggedIn(),
+                "Login successful"
+        );
     }
 
     public static User mapUserUpdate(User user, UpdateUserRequest request) {
-        user.setName(request.getNewName());
-        user.setUsername(request.getNewUsername());
-        user.setPassword(request.getNewPassword());
-
+        if (request.getNewName() != null && !request.getNewName().trim().isEmpty()) {
+            user.setName(request.getNewName().trim());
+        }
+        if (request.getNewUsername() != null && !request.getNewUsername().trim().isEmpty()) {
+            user.setUsername(request.getNewUsername().trim());
+        }
+        if (request.getNewPassword() != null && !request.getNewPassword().trim().isEmpty()) {
+            user.setPassword(request.getNewPassword());
+        }
         return user;
     }
 
     public static UpdateUserResponse mapUpdateUserResponse(User user) {
-        UpdateUserResponse response = new UpdateUserResponse();
-        response.setNewUsername(user.getUsername());
-        response.setNewName(user.getName());
-
-        return response;
+        return new UpdateUserResponse(
+                user.getUsername(),
+                user.getName(),
+                user.getUsername()
+        );
     }
 }

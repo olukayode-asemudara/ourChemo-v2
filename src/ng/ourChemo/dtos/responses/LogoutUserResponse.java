@@ -1,10 +1,12 @@
 package ng.ourChemo.dtos.responses;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.data.mongodb.core.mapping.Document;
+import lombok.NoArgsConstructor;
 
 @Data
-@Document
+@NoArgsConstructor
+@AllArgsConstructor
 public class LogoutUserResponse {
     private String username;
     private String message;
