@@ -2,97 +2,132 @@ package ng.ourChemo.services;
 
 import ng.ourChemo.data.models.User;
 import ng.ourChemo.data.repositories.UserRepository;
-import ng.ourChemo.dtos.requests.*;
-import ng.ourChemo.dtos.responses.*;
+import ng.ourChemo.dtos.requests.DeleteUserRequest;
+import ng.ourChemo.dtos.requests.LoginUserRequest;
+import ng.ourChemo.dtos.requests.LogoutUserRequest;
+import ng.ourChemo.dtos.requests.RegisterUserRequest;
+import ng.ourChemo.dtos.requests.UpdateUserRequest;
+import ng.ourChemo.dtos.responses.DeleteUserResponse;
+import ng.ourChemo.dtos.responses.LoginUserResponse;
+import ng.ourChemo.dtos.responses.LogoutUserResponse;
+import ng.ourChemo.dtos.responses.RegisterUserResponse;
+import ng.ourChemo.dtos.responses.UpdateUserResponse;
+import ng.ourChemo.exceptions.AuthenticationException;
+import ng.ourChemo.exceptions.ValidationException;
 import ng.ourChemo.utils.UserMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthServicesImpl implements AuthServices {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+
+    public AuthServicesImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     @Override
     public RegisterUserResponse registerUser(RegisterUserRequest userRequest) {
-        if(userRequest == null) throw new IllegalArgumentException("Cannot register a null user");
-        if(userRequest.getName() == null || userRequest.getName().trim().isEmpty()) throw new IllegalArgumentException("Name cannot be empty");
-        if(userRequest.getUsername() == null || userRequest.getUsername().trim().isEmpty()) throw new IllegalArgumentException("Username cannot be empty");
-        if(userRequest.getPassword() == null || userRequest.getPassword().trim().isEmpty()) throw new IllegalArgumentException("Password cannot be empty");
-        if(userRepository.findByUsername(userRequest.getUsername()) != null){
-            throw new IllegalArgumentException("Username already exists");
+        if (userRequest == null) {
+            throw new ValidationException("Cannot register a null user");
+        }
+        requireNonBlank(userRequest.getName(), "Name cannot be empty");
+        requireNonBlank(userRequest.getUsername(), "Username cannot be empty");
+        requireNonBlank(userRequest.getPassword(), "Password cannot be empty");
+
+        String username = userRequest.getUsername().trim();
+        if (userRepository.findByUsername(username).isPresent()) {
+            throw new ValidationException("Username already exists");
         }
 
         User newUser = UserMapper.mapUser(userRequest);
-        userRepository.save(newUser);
+        User saved = userRepository.save(newUser);
+        return UserMapper.mapUserResponse(saved);
+    }
 
-        return UserMapper.mapUserResponse(newUser);
+    @Override
+    public LoginUserResponse loginUser(LoginUserRequest loginRequest) {
+        if (loginRequest == null) {
+            throw new ValidationException("Login request cannot be null");
+        }
+        requireNonBlank(loginRequest.getUsername(), "Username cannot be empty");
+        requireNonBlank(loginRequest.getPassword(), "Password cannot be empty");
+
+        User user = userRepository.findByUsername(loginRequest.getUsername().trim())
+                .orElseThrow(() -> new AuthenticationException("Invalid username or password."));
+
+        if (!user.getPassword().equals(loginRequest.getPassword())) {
+            throw new AuthenticationException("Invalid username or password.");
+        }
+
+        user.setLoggedIn(true);
+        userRepository.save(user);
+        return UserMapper.mapLoginResponse(user);
+    }
+
+    @Override
+    public LogoutUserResponse logoutUser(LogoutUserRequest logoutRequest) {
+        if (logoutRequest == null) {
+            throw new ValidationException("Logout request cannot be null");
+        }
+        requireNonBlank(logoutRequest.getUsername(), "Username cannot be empty");
+
+        User user = userRepository.findByUsername(logoutRequest.getUsername().trim())
+                .orElseThrow(() -> new AuthenticationException("User does not exist"));
+
+        if (!user.isLoggedIn()) {
+            throw new AuthenticationException("User is not logged in");
+        }
+
+        user.setLoggedIn(false);
+        userRepository.save(user);
+        return new LogoutUserResponse(user.getUsername(), "User successfully logged out", true);
+    }
+
+    @Override
+    public UpdateUserResponse updateUser(UpdateUserRequest userRequest) {
+        if (userRequest == null) {
+            throw new ValidationException("Cannot update a null user");
+        }
+        requireNonBlank(userRequest.getUsername(), "Username cannot be empty");
+
+        User user = userRepository.findByUsername(userRequest.getUsername().trim())
+                .orElseThrow(() -> new AuthenticationException("User not found"));
+
+        if (userRequest.getNewUsername() != null && !userRequest.getNewUsername().trim().isEmpty()) {
+            String newUsername = userRequest.getNewUsername().trim();
+            if (!newUsername.equals(user.getUsername()) && userRepository.findByUsername(newUsername).isPresent()) {
+                throw new ValidationException("Username already exists");
+            }
+        }
+
+        UserMapper.mapUserUpdate(user, userRequest);
+        userRepository.save(user);
+        return UserMapper.mapUpdateUserResponse(user);
     }
 
     @Override
     public DeleteUserResponse deleteUser(DeleteUserRequest userRequest) {
         if (userRequest == null) {
-            throw new IllegalArgumentException("Request cannot be null");
+            throw new ValidationException("Request cannot be null");
         }
-        User user = userRepository.findByUsername(userRequest.getUserName());
-        if (user == null) {
-            throw new IllegalArgumentException("User does not exist");
-        }
+        requireNonBlank(userRequest.getUsername(), "Username cannot be empty");
+
+        User user = userRepository.findByUsername(userRequest.getUsername().trim())
+                .orElseThrow(() -> new AuthenticationException("User does not exist"));
+
         userRepository.delete(user);
-        DeleteUserResponse response = new DeleteUserResponse();
-        return response;
+        return new DeleteUserResponse(user.getUsername(), "User deleted successfully");
     }
 
     @Override
-    public void deleteUsers(){
+    public void deleteUsers() {
         userRepository.deleteAll();
     }
 
-    @Override
-    public LoginUserResponse loginUser(LoginUserRequest loginRequest){
-        if (loginRequest == null) throw new IllegalArgumentException("Login request cannot be null");
-        User user = userRepository.findByUsername(loginRequest.getUsername());
-        if (user == null) throw new IllegalArgumentException("User does not exist");
-        if (!user.getPassword().equals(loginRequest.getPassword())) throw new IllegalArgumentException("Invalid password");
-        if (user.isLoggedIn()) throw new IllegalArgumentException("User is already logged in");
-
-        user.setLoggedIn(true);
-        LoginUserResponse response = new LoginUserResponse();
-        response.setUsername(user.getUsername());
-        return response;
-    }
-
-    @Override
-    public UpdateUserResponse updateUser(UpdateUserRequest userRequest) {
-
-        if (userRequest == null) throw new IllegalArgumentException("Cannot update a null user");
-        User user = userRepository.findByUsername(userRequest.getUsername());
-
-        if (user == null) throw new IllegalArgumentException("User not found");
-
-        UserMapper.mapUserUpdate(user, userRequest);
-        userRepository.save(user);
-
-        return UserMapper.mapUpdateUserResponse(user);
-    }
-
-    @Override
-    public LogoutUserResponse logoutUser(LogoutUserRequest logoutRequest) {
-        if (logoutRequest == null) throw new IllegalArgumentException("Logout request cannot be null");
-        if (logoutRequest.getUsername() == null || logoutRequest.getUsername().trim().isEmpty())
-            throw new IllegalArgumentException("Username cannot be empty");
-
-        User user = userRepository.findByUsername(logoutRequest.getUsername());
-        if (user == null) throw new IllegalArgumentException("User does not exist");
-        if (!user.isLoggedIn()) throw new IllegalArgumentException("User is not logged in");
-
-        user.setLoggedIn(false);
-        userRepository.save(user);
-
-        LogoutUserResponse response = new LogoutUserResponse();
-        response.setMessage("User successfully logged out");
-        response.setUsername(user.getUsername());
-        return response;
+    private void requireNonBlank(String value, String message) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new ValidationException(message);
+        }
     }
 }
